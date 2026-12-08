@@ -1,0 +1,6 @@
+{
+  "port": 3010,
+  "check_path": "/",
+  "expected_marker": "닥신 소환기 · 중고차 서류 분석",
+  "marker_source": "index.html"
+}

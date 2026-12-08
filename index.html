@@ -1,241 +1,111 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>닥신 소환기 — AI 중고차 평가 프롬프트 생성기</title>
-    <meta name="description" content="엔카 중고차 링크를 입력하면 닥신 AI 평가 프롬프트를 생성해주는 툴입니다. ChatGPT, Claude 등에 붙여넣기만 하세요.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <meta name="theme-color" content="#10131c">
+    <meta name="description" content="엔카 매물의 보험·성능기록과 예산을 대조해 방문 전에 확인할 점을 정리합니다.">
+    <title>닥신 소환기 · 중고차 서류 분석</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
-
 <body>
-    <div class="background-effects">
-        <div class="glow glow-1"></div>
-        <div class="glow glow-2"></div>
-        <div class="glow glow-3"></div>
-    </div>
-
     <main class="container">
         <header class="header">
-            <div class="badge">AI Agent Prompt Generator</div>
             <h1>🚗 닥신 소환기</h1>
-            <p>엔카 매물 링크를 입력하면 ChatGPT, Claude 등에서 사용할 수 있는 <br><span class="highlight">닥신 전용 평가 프롬프트</span>를 만들어 드립니다.
-            </p>
-            <button id="guide-open-btn" class="guide-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-                <span>사용법 안내</span>
-            </button>
+            <p>보험 이력과 성능점검기록부를 대조해 방문 전에 확인할 점을 짚어드립니다.</p>
         </header>
-
-        <section class="input-section glass-panel">
-            <div class="input-group">
-                <label for="encar-url">엔카(Encar) 매물 링크</label>
-                <div class="input-wrapper">
-                    <svg class="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                    </svg>
-                    <input type="url" id="encar-url" placeholder="https://encar.com/dc/dc_cardetailview.do?..."
-                        autocomplete="off">
-                </div>
+        <section class="model-panel" aria-label="로컬 AI 연결 상태">
+            <span id="model-indicator" class="status-dot" aria-hidden="true"></span>
+            <div class="model-copy">
+                <strong id="model-name">로컬 AI 연결 확인 중</strong>
+                <p id="model-status" role="status">이 폰의 모델 상태를 확인하고 있습니다.</p>
             </div>
-
-            <div class="user-options">
-                <div class="option-group">
-                    <label for="budget">예산</label>
-                    <select id="budget" class="glass-select">
-                        <option value="천만원 이하">1,000만원 이하 (가성비 최우선)</option>
-                        <option value="1천~2천만원">1,000만 ~ 2,000만원 (준중형/중형)</option>
-                        <option value="2천~3천만원">2,000만 ~ 3,000만원 (그랜저급/소형SUV)</option>
-                        <option value="3천만원 이상">3,000만원 이상 (대형/수입/고급)</option>
-                    </select>
-                </div>
-                <div class="option-group">
-                    <label for="usage">주요 용도</label>
-                    <select id="usage" class="glass-select">
-                        <option value="출퇴근">출퇴근 (연비/잔고장 중요)</option>
-                        <option value="패밀리카">패밀리카 (안전/공간 중요)</option>
-                        <option value="주말용">주말 장거리/여행용</option>
-                        <option value="첫차/연습용">첫차 및 운전 연습용 (감가 방어)</option>
-                    </select>
-                </div>
-                <div class="option-group">
-                    <label for="risk">리스크 성향</label>
-                    <select id="risk" class="glass-select">
-                        <option value="안전제일(보수적)">안전제일 (무사고, 1인신조, 뼉다구 절대 불가)</option>
-                        <option value="보통(가성비타협)">보통 (적당한 감가, 외판 단순교환 정도는 허용)</option>
-                        <option value="공격적(극가성비)">공격적 (저렴하다면 뼉다구 수리도 감수)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- 출력 모드 선택 -->
-            <div class="output-mode-section">
-                <label class="output-mode-label">출력 형식</label>
-                <div class="output-mode-group">
-                    <label class="mode-radio">
-                        <input type="radio" name="output-mode" value="unified" checked>
-                        <span class="radio-mark"></span>
-                        <span class="radio-label">ChatGPT / Gemini용 <small>(통합 프롬프트)</small></span>
-                    </label>
-                    <label class="mode-radio">
-                        <input type="radio" name="output-mode" value="split">
-                        <span class="radio-mark"></span>
-                        <span class="radio-label">Claude Projects용 <small>(시스템 + 유저 분리)</small></span>
-                    </label>
-                </div>
-            </div>
-
-            <button id="generate-btn" class="primary-btn">
-                <span>🔮 닥신 소환하기</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="m9 18 6-6-6-6" />
-                </svg>
-            </button>
-
-            <div id="error-message" class="error-message hidden">유효한 엔카 주소를 입력해주세요.</div>
+            <button id="refresh-status-btn" class="small-btn" type="button" aria-label="로컬 AI 연결 상태 다시 확인">다시 확인</button>
         </section>
-
-        <!-- 결과 섹션 -->
-        <section id="result-section" class="result-section glass-panel hidden">
-            <!-- 탭 바 -->
-            <div class="tab-bar">
-                <button class="tab-btn active" data-tab="full">전체 프롬프트</button>
-                <button class="tab-btn" data-tab="simple">간단 프롬프트</button>
-                <button class="tab-btn" data-tab="explain">구조 설명</button>
+        <form id="analysis-form" class="panel" novalidate>
+            <div class="section-heading"><h2>차량 정보</h2></div>
+            <label for="encar-url">엔카 매물 링크 <span class="optional">선택</span></label>
+            <input type="url" id="encar-url" name="url" maxlength="2048" placeholder="https://fem.encar.com/cars/detail/…" autocomplete="off" inputmode="url" spellcheck="false" aria-describedby="url-help">
+            <p id="url-help" class="field-help">링크를 불러올 수 없으면 아래에 차량 정보를 직접 입력해 주세요.</p>
+            <div class="label-row"><label for="manual-details">차량 정보 직접 입력 <span class="optional">링크 없이도 가능</span></label><span id="manual-count" class="field-count">0 / 1,200</span></div>
+            <textarea id="manual-details" name="manualDetails" rows="5" maxlength="1200" placeholder="예: 아반떼 1.6 가솔린, 2019년식, 8만 km, 차량 가격: 1,200만원. 보험 이력: 내차 피해 1회 60만원. 성능기록부: 앞 범퍼 교환, 주요 골격 이상 없음." aria-describedby="manual-help manual-count"></textarea>
+            <p id="manual-help" class="field-help">차종·연식·주행거리·가격과 보험 이력, 성능점검기록부 내용을 적어 주세요. 모르는 항목은 ‘미확인’으로 남겨 주세요.</p>
+            <div class="budget-field">
+                <label for="budget">예산 <span class="optional">선택</span></label>
+                <select id="budget" name="budget">
+                    <option value="">정하지 않았어요</option>
+                    <option value="천만원 이하">1,000만원 이하</option>
+                    <option value="1천~2천만원">1,000만 ~ 2,000만원</option>
+                    <option value="2천~3천만원">2,000만 ~ 3,000만원</option>
+                    <option value="3천만원 이상">3,000만원 이상</option>
+                </select>
             </div>
-
+            <div id="error-message" class="notice error" role="alert" hidden></div>
+            <div class="action-row">
+                <button id="generate-btn" class="primary-btn" type="submit">매물 분석하기 <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="local-note">엔카 조회 후 자료 기반 분석을 먼저 보여주고 로컬 AI 설명을 덧붙입니다.</p>
+        </form>
+        <section id="result-section" class="panel result-section" aria-labelledby="result-title" hidden>
             <div class="result-header">
-                <h2 id="result-title">생성된 프롬프트</h2>
-                <button id="copy-btn" class="icon-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                    <span class="btn-text">복사하기</span>
-                </button>
-            </div>
-
-            <!-- 탭 콘텐츠 -->
-            <div class="tab-content active" id="tab-full">
-                <div class="prompt-container">
-                    <textarea id="prompt-output-full" readonly></textarea>
+                <div><span class="eyebrow">확인된 정보 기준</span><h2 id="result-title" tabindex="-1">매물 분석</h2></div>
+                <div class="result-actions">
+                    <button id="stop-btn" class="small-btn" type="button" hidden>분석 중지</button>
+                    <button id="copy-btn" class="small-btn" type="button" disabled>결과 복사</button>
                 </div>
             </div>
-            <div class="tab-content" id="tab-simple">
-                <div class="prompt-container">
-                    <textarea id="prompt-output-simple" readonly></textarea>
+            <p id="analysis-status" class="analysis-status" role="status"></p>
+            <div id="car-warning" class="notice warning" hidden></div>
+            <button id="manual-focus-btn" class="text-btn" type="button" hidden>차량 정보 보완하기 ↑</button>
+            <div id="assessment-section" class="assessment" hidden>
+                <div id="assessment-one-liner" class="assessment-one-liner" hidden>
+                    <h3>닥신식 한마디</h3>
+                    <p id="assessment-one-liner-text"></p>
+                </div>
+                <h3 id="assessment-verdict" class="assessment-verdict"></h3>
+                <p id="assessment-summary" class="assessment-summary"></p>
+                <ul id="assessment-points" class="assessment-points"></ul>
+                <div id="assessment-next" class="assessment-next" hidden>
+                    <h3>다음으로 확인할 것</h3>
+                    <ol id="assessment-questions"></ol>
                 </div>
             </div>
-            <div class="tab-content" id="tab-explain">
-                <div class="prompt-container">
-                    <div id="prompt-explain" class="explain-content"></div>
-                </div>
+            <nav id="car-sources" class="car-sources" aria-label="엔카 원문" hidden></nav>
+            <details id="car-section" class="car-summary" hidden>
+                <summary>차량정보 자세히</summary>
+                <p id="car-title"></p>
+                <dl id="car-facts"></dl>
+            </details>
+            <div id="checklist-section" class="checklist" hidden>
+                <h3>확인할 항목</h3>
+                <p class="field-help">보험·성능기록 등은 원문 서류와 차량에서 직접 확인해 주세요.</p>
+                <ul id="checklist"></ul>
             </div>
-
-            <div class="copy-success-overlay">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                <span>복사 완료! AI에 붙여넣으세요.</span>
+            <div id="ai-section" class="ai-section" hidden>
+                <h3>AI 참고 의견</h3>
+                <p id="ai-status" class="field-help" hidden></p>
+                <pre id="analysis-output" class="analysis-output" aria-label="AI가 작성한 참고 의견"></pre>
+                <p id="result-meta" class="field-help" hidden></p>
             </div>
+            <button id="retry-btn" class="secondary-btn" type="button" hidden>다시 분석하기</button>
+            <p id="copy-status" class="copy-status" role="status"></p>
         </section>
-
-        <!-- 닥신 소개 섹션 -->
-        <section class="daksin-intro glass-panel">
-            <div class="intro-icon">🎬</div>
-            <h3>닥신(닥터 신재욱)이란?</h3>
-            <p>유튜브 <strong>'닥신TV'</strong>의 중고차 전문가 채널에서 강조하는 핵심 원칙들을 AI 프롬프트에 녹였습니다. 보험 이력, 성능점검기록부, 엔카 진단, 감가/가성비 분석을
-                일관된 기준으로 평가합니다.</p>
-            <div class="intro-links">
-                <a href="https://www.youtube.com/watch?v=kgw4WmXrDRw" target="_blank" rel="noopener" class="intro-link">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
-                        <polygon fill="#fff" points="9.545 15.568 15.818 12 9.545 8.432" />
-                    </svg>
-                    닥신TV 유튜브
-                </a>
-                <a href="https://github.com/tomeido/drShinOldCar" target="_blank" rel="noopener"
-                    class="intro-link github-link">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                    GitHub
-                </a>
-            </div>
-        </section>
-
+        <details class="panel guide">
+            <summary>처음 사용하시나요?</summary>
+            <ol>
+                <li><strong>차량 정보를 준비하세요.</strong> 엔카 상세 링크를 붙여 넣거나 차량 정보를 직접 입력합니다. 보험·성능기록 내용을 함께 적으면 더 유용합니다.</li>
+                <li><strong>예산은 선택 사항입니다.</strong> 정해둔 예산이 있으면 선택하고, 없으면 바로 분석하세요.</li>
+                <li><strong>분석하기를 누르세요.</strong> 차량 정보와 예산에서 골라낸 ‘닥신식 한마디’와 매물 분석을 먼저 보여주고, AI 참고 의견을 덧붙입니다. 정보를 보완해 다시 분석할 수 있습니다.</li>
+            </ol>
+            <p>입력된 정보와 실제 차량 상태는 다를 수 있습니다. 확인할 내용을 원문 기록과 함께 살펴보세요.</p>
+        </details>
         <footer class="footer">
-            <p>Inspired by 닥신TV &middot; Powered by AI</p>
-            <p class="sub-text">※ 이 프롬프트는 AI 웹 브라우징 기능이 있는 모델(GPT-4, Gemini 등)에서 가장 잘 동작합니다.</p>
-            <p class="disclaimer">⚠️ 이 서비스는 참고용이며, 법적·정비적 책임을 지지 않습니다. 최종 결정은 반드시 사용자가 직접 내려야 합니다.</p>
+            <p>닥신TV의 중고차 선택 원칙에서 영감을 받은 비공식 도구</p>
+            <a href="https://www.youtube.com/watch?v=QLGnuxAZ3vM" target="_blank" rel="noopener noreferrer">닥신TV 2026 실전편 ↗</a>
+            <a href="https://github.com/tomeido/drShinOldCar" target="_blank" rel="noopener noreferrer">원본 프로젝트 ↗</a>
         </footer>
     </main>
-
-    <!-- 사용법 안내 모달 -->
-    <div id="guide-modal" class="modal-overlay hidden">
-        <div class="modal-content glass-panel">
-            <button id="guide-close-btn" class="modal-close-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-            <h2>📖 사용법 안내</h2>
-            <div class="guide-steps">
-                <div class="guide-step">
-                    <div class="step-number">1</div>
-                    <div class="step-content">
-                        <h4>엔카 링크 입력</h4>
-                        <p><a href="https://www.encar.com" target="_blank" rel="noopener">encar.com</a>에서 관심 있는 차량의 상세
-                            페이지 URL을 복사하여 입력합니다.</p>
-                    </div>
-                </div>
-                <div class="guide-step">
-                    <div class="step-number">2</div>
-                    <div class="step-content">
-                        <h4>구매 조건 설정</h4>
-                        <p>예산, 주요 용도, 리스크 허용도를 선택합니다. 출력 형식도 사용할 AI에 맞게 선택하세요.</p>
-                    </div>
-                </div>
-                <div class="guide-step">
-                    <div class="step-number">3</div>
-                    <div class="step-content">
-                        <h4>프롬프트 생성 & 복사</h4>
-                        <p>"닥신 소환하기" 버튼을 누르면 프롬프트가 생성됩니다. 복사 버튼을 클릭하세요.</p>
-                    </div>
-                </div>
-                <div class="guide-step">
-                    <div class="step-number">4</div>
-                    <div class="step-content">
-                        <h4>AI에 붙여넣기</h4>
-                        <p><strong>ChatGPT / Gemini</strong>: 채팅 입력창에 그대로 붙여넣기<br>
-                            <strong>Claude Projects</strong>: "시스템 프롬프트"와 "유저 프롬프트"를 분리 형식으로 선택하여 각각 설정에 입력
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
 </body>
-
 </html>

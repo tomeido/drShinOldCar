@@ -1,0 +1,23 @@
+{
+  "fetchedAt": "2026-09-20T18:18:29.925Z",
+  "id": "unsloth/Qwen3.5-2B-GGUF",
+  "sha": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+  "license": "apache-2.0",
+  "modelFile": {
+    "rfilename": "Qwen3.5-2B-Q4_K_M.gguf",
+    "blobId": "2dd42a93d110e1a333c7464693e3c38b979a940e",
+    "size": 1280835840,
+    "lfs": {
+      "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+      "size": 1280835840,
+      "pointerSize": 135
+    }
+  },
+  "source": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF",
+  "verified": {
+    "at": "2026-09-20T18:19:48.893Z",
+    "bytes": 1280835840,
+    "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+    "ggufMagic": "GGUF"
+  }
+}

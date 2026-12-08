@@ -3,3 +3,9 @@ venv/
 *.pyc
 __pycache__/
 coverage/
+.env
+artifacts/
+*.log
+models/*.gguf
+models/*.part
+run/
