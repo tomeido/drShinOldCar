@@ -67,6 +67,7 @@ function validateInput(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw appError('입력 형식이 올바르지 않습니다.');
     if (input.url !== undefined && typeof input.url !== 'string') throw appError('엔카 링크를 확인해주세요.');
     if (input.manualDetails !== undefined && typeof input.manualDetails !== 'string') throw appError('차량 정보를 글로 입력해주세요.');
+    if (input.includeAi !== undefined && typeof input.includeAi !== 'boolean') throw appError('AI 설명 옵션을 확인해주세요.');
     const rawUrl = (input.url || '').trim();
     const manualDetails = (input.manualDetails || '').trim();
     if (rawUrl.length > 2048) throw appError('엔카 링크를 2,048자 이내로 입력해주세요.');
@@ -80,7 +81,7 @@ function validateInput(input) {
         if (value !== undefined && (typeof value !== 'string' || value.length > 100)) throw appError('구매 조건을 확인해주세요.');
         preferences[field] = value?.trim() || '미지정';
     }
-    return { url, manualDetails, preferences };
+    return { url, manualDetails, preferences, includeAi: input.includeAi !== false };
 }
 
 function buildMessages(input, carInfo, report = buildAssessment(input, carInfo)) {
@@ -250,6 +251,10 @@ function createApp(options = {}) {
             }
             const report = buildAssessment(input, carInfo);
             await send('assessment', report);
+            if (!input.includeAi) {
+                await send('done', { elapsedMs: Date.now() - started, aiAccepted: false });
+                return;
+            }
             if (busy) {
                 await send('ai-unavailable', { message: '로컬 AI가 다른 요청을 처리 중입니다. 매물 분석과 확인할 항목은 위에서 볼 수 있습니다.' });
                 await send('done', { model: config.model, elapsedMs: Date.now() - started, aiAccepted: false });

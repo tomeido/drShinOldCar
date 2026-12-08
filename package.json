@@ -1,6 +1,6 @@
 {
   "name": "drshin-local",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "폰에서 실행되는 로컬 LLM 기반 엔카 중고차 평가 도우미",
   "type": "commonjs",

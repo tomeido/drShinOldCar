@@ -190,6 +190,17 @@ test('manual input streams a genuine model request with bounded output',async t=
     assert.equal(request.opts.headers.Authorization,'Bearer test-key');
     assert.doesNotMatch(body,/test-key/);
 });
+test('analysis-only requests finish with a report and never call the model',async t=>{
+    const calls=[];
+    const {base}=await running(t,{fetchImpl:fakeLlm(calls)});
+    const response=await post(base,{...sample,includeAi:false});
+    const events=await response.text();
+    assert.match(events,/event: assessment/);
+    assert.match(events,/event: done/);
+    assert.doesNotMatch(events,/event: token|event: ai-unavailable/);
+    assert.equal(calls.length,0);
+    assert.equal((await post(base,{...sample,includeAi:'false'})).status,400);
+});
 test('car crawling failure with no manual input never asks model to invent data',async t=>{
     const calls=[];const {base}=await running(t,{fetchImpl:fakeLlm(calls),fetchCar:async()=>{throw new Error('매물 정보 없음');}});
     const response=await post(base,{url:'https://fem.encar.com/cars/detail/42569106'});

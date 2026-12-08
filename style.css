@@ -50,10 +50,10 @@ select { min-height: 49px; padding-right: 5px; }
 .label-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-top: 22px; }
 .field-count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
 .budget-field { margin-top: 22px; }
-.action-row { display: flex; gap: 10px; margin-top: 24px; }
+.ai-option { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 12px 0 0; cursor: pointer; }
+.ai-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.action-row { display: flex; gap: 10px; margin-top: 8px; }
 .primary-btn { flex: 1; border: 0; border-radius: 12px; background: linear-gradient(110deg, #5571dc, #7653d7); color: #fff; font-weight: 700; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; }
-.primary-btn span { font-size: 1.15rem; }
-.local-note { font-size: .73rem; text-align: center; color: var(--muted); margin-top: 12px; }
 .notice { padding: 12px 14px; border-radius: 10px; font-size: .86rem; margin-top: 16px; overflow-wrap: anywhere; }
 .error { color: #ffc6c6; background: #3b252d; border: 1px solid #734451; }
 .warning { color: #f7dda4; background: #332d21; border: 1px solid #645536; }

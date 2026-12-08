@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setLoading(loading) {
         generateButton.disabled = loading;
-        generateButton.textContent = loading ? '로컬 AI가 분석 중입니다…' : '로컬 AI로 분석하기 →';
+        generateButton.textContent = loading ? '분석 중입니다…' : '매물 분석하기';
         stopButton.hidden = !loading;
         stopButton.disabled = false;
         retryButton.hidden = loading;
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             url = parsed.href;
         }
-        return { url, manualDetails, preferences: {
+        return { url, manualDetails, includeAi: fields.has('includeAi'), preferences: {
             budget: String(fields.get('budget') || '')
         } };
     }
